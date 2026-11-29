@@ -7,7 +7,7 @@ import { DEFAULT_SOURCES } from '@/lib/api/default-sources';
 import { PREMIUM_SOURCES } from '@/lib/api/premium-sources';
 import { createSubscription } from '@/lib/utils/source-import-utils';
 
-export type LocaleOption = 'zh-CN' | 'zh-TW';
+export type LocaleOption = 'zh-CN' | 'zh-TW' | 'en' | 'ja';
 
 export type SortOption =
   | 'default'
@@ -33,6 +33,13 @@ export function normalizeSeekStepSeconds(value: unknown): number {
   }
 
   return Math.min(MAX_SEEK_STEP_SECONDS, Math.max(MIN_SEEK_STEP_SECONDS, Math.round(value)));
+}
+
+const LOCALE_OPTIONS: LocaleOption[] = ['zh-CN', 'zh-TW', 'en', 'ja'];
+
+/** Coerce a persisted/unknown value into a supported locale, defaulting to zh-CN. */
+export function normalizeLocale(value: unknown): LocaleOption {
+  return LOCALE_OPTIONS.includes(value as LocaleOption) ? (value as LocaleOption) : 'zh-CN';
 }
 
 export interface AppSettings {
@@ -68,7 +75,7 @@ export interface AppSettings {
   danmakuOpacity: number; // 0.1 - 1.0
   danmakuFontSize: number; // px
   danmakuDisplayArea: number; // 0.25 | 0.5 | 0.75 | 1.0
-  locale: LocaleOption; // 'zh-CN' (Simplified) or 'zh-TW' (Traditional)
+  locale: LocaleOption; // 'zh-CN' | 'zh-TW' | 'en' | 'ja'
   blockedCategories: string[]; // Category keywords to hide from search results (e.g. '伦理')
 }
 
@@ -254,7 +261,7 @@ export const settingsStore = {
         danmakuOpacity: typeof parsed.danmakuOpacity === 'number' ? parsed.danmakuOpacity : 0.7,
         danmakuFontSize: typeof parsed.danmakuFontSize === 'number' ? parsed.danmakuFontSize : 20,
         danmakuDisplayArea: typeof parsed.danmakuDisplayArea === 'number' ? parsed.danmakuDisplayArea : 0.5,
-        locale: parsed.locale === 'zh-TW' ? 'zh-TW' : 'zh-CN',
+        locale: normalizeLocale(parsed.locale),
         blockedCategories: Array.isArray(parsed.blockedCategories) ? parsed.blockedCategories : [],
       };
     } catch {
