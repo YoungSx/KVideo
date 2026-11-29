@@ -160,7 +160,6 @@ export function applyLocaleToDocument(locale: 'zh-CN' | 'zh-TW' | 'en' | 'ja'): 
   }
 
   translateTree(document.body);
-  if (document.title) document.title = translateCore(document.title);
 
   const observer = new MutationObserver((records) => {
     for (const record of records) {
@@ -182,8 +181,19 @@ export function applyLocaleToDocument(locale: 'zh-CN' | 'zh-TW' | 'en' | 'ja'): 
     attributeFilter: ATTRIBUTES,
   });
 
+  const applyTitle = () => {
+    if (!originalTitle) return;
+    const next = translateCore(originalTitle);
+    if (document.title !== next) document.title = next;
+  };
+  applyTitle();
+
+  const titleObserver = new MutationObserver(applyTitle);
+  titleObserver.observe(document.head, { childList: true, subtree: true, characterData: true });
+
   return () => {
     observer.disconnect();
+    titleObserver.disconnect();
     restoreTree(document.body);
     if (originalTitle) document.title = originalTitle;
   };
