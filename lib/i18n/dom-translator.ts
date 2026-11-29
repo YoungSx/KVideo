@@ -43,12 +43,25 @@ function rulesFor(locale: string): Rule[] {
   return rules;
 }
 
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CN_DATE = /^(\d{1,2})月(\d{1,2})日$/;
+
+function translateFixed(core: string, locale: string): string | null {
+  if (locale !== 'en') return null;
+  const match = CN_DATE.exec(core);
+  if (!match) return null;
+  return `${EN_MONTHS[Number(match[1]) - 1]} ${Number(match[2])}`;
+}
+
 function translateCore(core: string): string {
   const locale = getActiveLocale();
   if (!core) return core;
 
   const localized = t(core);
   if (localized !== core) return localized;
+
+  const fixed = translateFixed(core, locale);
+  if (fixed) return fixed;
 
   if (locale === 'en' || locale === 'ja') {
     for (const rule of rulesFor(locale)) {
