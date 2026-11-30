@@ -68,6 +68,12 @@ test('templated strings match rendered text', () => {
   assert.equal(match('第 3 集'), 'Episode 3');
   assert.equal(match('3天前'), '3 days ago');
   assert.equal(match('共 5 个频道'), '5 channels in total');
+  assert.equal(match('12 个视频'), '12 videos');
+  assert.equal(match('3 个结果'), '3 results');
+  assert.equal(match('共 12 个视频'), '12 videos in total');
+  assert.equal(match('非凡 视频源，3 个视频'), '非凡 source, 3 videos');
+  assert.equal(match('动作 类型，3 个视频，已选中'), '动作, 3 videos, selected');
+  assert.equal(match('非凡 - 2 个源'), '非凡 - 2 sources');
 });
 
 test('normalizeLocale rejects unknown values', async () => {
